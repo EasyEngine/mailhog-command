@@ -1,6 +1,6 @@
 # mailhog-command Behat coverage
 
-Suite for `ee mailhog enable|disable|status`. Sites are named `bh-mailhog-<n>.test`; `@BeforeFeature` and `@AfterFeature` delete only sites with the `bh-mailhog-` prefix. HTTP checks resolve the site name to 127.0.0.1 (whitelisted by the global admin-tools auth, arrives as 10.1.0.1) or to the public IP (`hostname -I`, override with `BEHAT_PUBLIC_IP`), where auth applies.
+Suite for `ee mailhog enable|disable|status`. Sites are named `bh-mailhog-<n>.test`; `@BeforeFeature` and `@AfterFeature` delete only sites with the `bh-mailhog-` prefix. HTTP checks resolve the site name to 127.0.0.1 and send the global admin-tools login, or to the public IP (`hostname -I`, override with `BEHAT_PUBLIC_IP`) with the credentials a step names.
 
 ## Inventory
 

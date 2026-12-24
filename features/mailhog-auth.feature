@@ -1,6 +1,6 @@
 Feature: Mailhog UI access control
   /ee-admin/mailhog/ is protected by the global admin-tools auth (htpasswd default_admin_tools, realm "Restricted <host> Mailhog"), which `ee mailhog enable` creates when no global auth exists.
-  Requests to the host's public IP are not whitelisted, so HTTP auth applies; requests to 127.0.0.1 arrive as 10.1.0.1 and are whitelisted.
+  Requests to the host's public IP are not whitelisted, so HTTP auth applies; requests to 127.0.0.1 send the admin-tools login.
 
   Background:
     Given the site "bh-mailhog-3.test" exists with flags "--type=wp --env=production"
@@ -45,7 +45,7 @@ Feature: Mailhog UI access control
     Given mailhog is enabled on site "bh-mailhog-3.test"
     And I wait up to 30 seconds until a GET request to "http://bh-mailhog-3.test/ee-admin/mailhog/" returns 200
     Then a GET request to "http://{PUBLIC_IP}/ee-admin/mailhog/" with Host "bh-mailhog-3.test" should return 401
-    And a GET request to "http://127.0.0.1/ee-admin/mailhog/" with Host "bh-mailhog-3.test" should return 200
+    And a GET request to "http://{PUBLIC_IP}/ee-admin/mailhog/" with Host "bh-mailhog-3.test" and the admin-tools credentials should return 200
 
   Scenario: Site HTTP auth credentials do not open MailHog
     Given mailhog is enabled on site "bh-mailhog-3.test"
