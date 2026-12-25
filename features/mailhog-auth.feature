@@ -36,7 +36,7 @@ Feature: Mailhog UI access control
     Then the response code should be 200
     And the response body should be valid json
 
-  Scenario: Whitelisted local requests need no credentials
+  Scenario: Local requests with the admin-tools login reach MailHog
     Given mailhog is enabled on site "bh-mailhog-3.test"
     Then I wait up to 30 seconds until a GET request to "http://bh-mailhog-3.test/ee-admin/mailhog/" returns 200
     And the response body should contain "MailHog"
