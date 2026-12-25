@@ -1107,13 +1107,13 @@ class FeatureContext implements Context
 	}
 
 	/**
-	 * Local requests reach nginx-proxy as 10.1.0.1, which the global auth whitelist lets through.
+	 * Sent to 127.0.0.1 with the admin-tools login, which the /ee-admin/ locations ask every client outside the whitelist for.
 	 *
 	 * @When I send a GET request to :url
 	 */
 	public function iSendAGetRequestTo( $url )
 	{
-		$this->request( $url, '127.0.0.1' );
+		$this->request( $url, '127.0.0.1', self::adminToolsCredentials() );
 	}
 
 	/**
@@ -1149,6 +1149,16 @@ class FeatureContext implements Context
 	{
 		$url = str_replace( '{PUBLIC_IP}', self::publicIp(), $url );
 		$this->request( $url, null, null, [ 'Host: ' . $host ] );
+		$this->theResponseCodeShouldBe( $code );
+	}
+
+	/**
+	 * @Then a GET request to :url with Host :host and the admin-tools credentials should return :code
+	 */
+	public function aGetRequestToWithHostAndTheAdminToolsCredentialsShouldReturn( $url, $host, $code )
+	{
+		$url = str_replace( '{PUBLIC_IP}', self::publicIp(), $url );
+		$this->request( $url, null, self::adminToolsCredentials(), [ 'Host: ' . $host ] );
 		$this->theResponseCodeShouldBe( $code );
 	}
 
@@ -1236,10 +1246,11 @@ class FeatureContext implements Context
 	 */
 	public function iWaitUntilAGetRequestReturns( $seconds, $url, $code )
 	{
+		$login = self::adminToolsCredentials();
 		$this->waitUntil(
 			$seconds,
-			function () use ( $url, $code ) {
-				return (int) $code === $this->request( $url, '127.0.0.1' )['code'];
+			function () use ( $url, $login, $code ) {
+				return (int) $code === $this->request( $url, '127.0.0.1', $login )['code'];
 			},
 			"$url returns $code"
 		);
@@ -1250,10 +1261,11 @@ class FeatureContext implements Context
 	 */
 	public function iWaitUntilAGetRequestContains( $seconds, $url, $text )
 	{
+		$login = self::adminToolsCredentials();
 		$this->waitUntil(
 			$seconds,
-			function () use ( $url, $text ) {
-				return false !== strpos( $this->request( $url, '127.0.0.1' )['body'], $text );
+			function () use ( $url, $login, $text ) {
+				return false !== strpos( $this->request( $url, '127.0.0.1', $login )['body'], $text );
 			},
 			"$url contains '$text'"
 		);
@@ -1264,10 +1276,11 @@ class FeatureContext implements Context
 	 */
 	public function iWaitUntilAGetRequestDoesNotContain( $seconds, $url, $text )
 	{
+		$login = self::adminToolsCredentials();
 		$this->waitUntil(
 			$seconds,
-			function () use ( $url, $text ) {
-				$response = $this->request( $url, '127.0.0.1' );
+			function () use ( $url, $login, $text ) {
+				$response = $this->request( $url, '127.0.0.1', $login );
 
 				return 0 !== $response['code'] && '' === $response['error'] && false === strpos( $response['body'], $text );
 			},
@@ -1385,10 +1398,11 @@ class FeatureContext implements Context
 	public function iWaitUntilMailhogHasAMailWithSubject( $seconds, $site, $subject )
 	{
 		$url = "http://$site/ee-admin/mailhog/api/v2/messages";
+		$login = self::adminToolsCredentials();
 		$this->waitUntil(
 			$seconds,
-			function () use ( $url, $subject ) {
-				$response = $this->request( $url, '127.0.0.1' );
+			function () use ( $url, $login, $subject ) {
+				$response = $this->request( $url, '127.0.0.1', $login );
 				$data     = json_decode( $response['body'], true );
 				if ( ! is_array( $data ) || empty( $data['items'] ) ) {
 					return false;

@@ -1,6 +1,6 @@
 Feature: Mail capture through mailhog
   With mailhog enabled, mail sent by WordPress (php -> msmtp -> postfix -> relayhost mailhog:1025) lands in MailHog, whose UI and API are served at /ee-admin/mailhog/ by nginx-proxy.
-  Requests here go to 127.0.0.1, which the global admin-tools auth whitelists; access control is covered in mailhog-auth.feature.
+  Requests here go to 127.0.0.1 with the global admin-tools login; access control is covered in mailhog-auth.feature.
 
   Background:
     Given the site "bh-mailhog-2.test" exists with flags "--type=wp --env=production"

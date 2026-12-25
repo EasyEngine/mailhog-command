@@ -1,6 +1,6 @@
 # mailhog-command Behat coverage
 
-Suite for `ee mailhog enable|disable|status`. Sites are named `bh-mailhog-<n>.test`; `@BeforeFeature` and `@AfterFeature` delete only sites with the `bh-mailhog-` prefix. HTTP checks resolve the site name to 127.0.0.1 (whitelisted by the global admin-tools auth, arrives as 10.1.0.1) or to the public IP (`hostname -I`, override with `BEHAT_PUBLIC_IP`), where auth applies.
+Suite for `ee mailhog enable|disable|status`. Sites are named `bh-mailhog-<n>.test`; `@BeforeFeature` and `@AfterFeature` delete only sites with the `bh-mailhog-` prefix. HTTP checks resolve the site name to 127.0.0.1 and send the global admin-tools login, or to the public IP (`hostname -I`, override with `BEHAT_PUBLIC_IP`) with the credentials a step names.
 
 ## Inventory
 
@@ -69,7 +69,8 @@ Suite for `ee mailhog enable|disable|status`. Sites are named `bh-mailhog-<n>.te
 | P4 | Public IP without credentials: 401, realm "Restricted <host> Mailhog" | mailhog-auth.feature: "Without credentials the public IP gets 401 with the Mailhog realm"; Host-header variant |
 | P5 | Wrong credentials: 401 | mailhog-auth.feature: "Wrong credentials are rejected" |
 | P6 | Admin-tools credentials: 200 UI and API | mailhog-auth.feature: "The admin-tools credentials open the MailHog UI and API from the public IP" |
-| P7 | Whitelisted local requests: 200 without credentials | mailhog-auth.feature: "Whitelisted local requests need no credentials" |
+| P7 | Local requests with the admin-tools login: 200 | mailhog-auth.feature: "Local requests with the admin-tools login reach MailHog" |
+| P7b | Whitelisted clients (frontend network): 200 without credentials | not covered: needs a request from a container on the frontend network |
 | P8 | Site HTTP auth does not grant MailHog (admin-tools file wins) | mailhog-auth.feature: "Site HTTP auth credentials do not open MailHog" |
 | P9 | After disable: path no longer reaches MailHog and stays behind auth | mailhog-mail.feature: "After disabling mailhog, ..."; mailhog-auth.feature: "With mailhog disabled, ..." |
 | P10 | Subdomain multisite (`*.site`) and alias domains (VIRTUAL_HOST compared by entries: site-type-wp lists `*.site` twice for subdom sites) | mailhog-routing.feature: "Subdomain multisite subsites and alias domains serve /ee-admin/mailhog/" |
